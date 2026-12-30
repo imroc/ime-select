@@ -25,8 +25,11 @@ BUILD_DIR   := build
 DIST_DIR    := dist
 BIN         := $(BUILD_DIR)/ime-select
 SRC_GEN     := $(BUILD_DIR)/ime-select.swift
-# swiftc 交叉编译参数是 -target <arch>-apple-macosx<版本>（不是 clang 的 -arch）
-target_flag = $(if $(filter arm64,$(1)),-target arm64-apple-macosx11.0,$(if $(filter x86_64,$(1)),-target x86_64-apple-macosx10.15,$(error 不支持的 ARCH=$(1)，仅支持 arm64 或 x86_64)))
+# swiftc 交叉编译参数是 -target <arch>-apple-macosx<版本>（不是 clang 的 -arch）。
+# 最低部署版本取 macOS 13.0：OS 自带 Swift 5.7+ 运行时，不链接精简 CLT 中只含 arm64 的 swiftCompatibility 兼容库，
+# 因此在只装 Command Line Tools（未装完整 Xcode）的 Apple Silicon Mac 上也能直接交叉编出 x86_64 与 universal。
+MACOS_MIN   ?= 13.0
+target_flag = $(if $(filter arm64,$(1)),-target arm64-apple-macosx$(MACOS_MIN),$(if $(filter x86_64,$(1)),-target x86_64-apple-macosx$(MACOS_MIN),$(error 不支持的 ARCH=$(1)，仅支持 arm64 或 x86_64)))
 ARCH_FLAG   := $(if $(ARCH),$(call target_flag,$(ARCH)),)
 TARGET_FLAG := $(if $(TARGET),--target $(TARGET),)
 
@@ -65,15 +68,11 @@ $(BIN): $(SRC_GEN)
 	$(SWIFTC) $(SWIFT_FLAGS) $(ARCH_FLAG) "$<" -o "$@"
 
 $(BIN_ARM64): $(SRC_GEN)
-	$(SWIFTC) $(SWIFT_FLAGS) -target arm64-apple-macosx11.0 "$<" -o "$@"
+	$(SWIFTC) $(SWIFT_FLAGS) -target arm64-apple-macosx$(MACOS_MIN) "$<" -o "$@"
 	@codesign --force --sign - --timestamp=none "$@" 2>/dev/null || true
 
 $(BIN_X64): $(SRC_GEN)
-	@$(SWIFTC) $(SWIFT_FLAGS) -target x86_64-apple-macosx10.15 "$<" -o "$@" || { \
-		echo "错误：交叉编译 x86_64 失败。仅装精简 Command Line Tools 的 Apple Silicon Mac 不含 x86_64 Swift 运行库；" >&2; \
-		echo "请安装完整 Xcode 并执行 sudo xcode-select -s /Applications/Xcode.app/Contents/Developer，或直接推送 v* tag 交给 GitHub Actions 构建。" >&2; \
-		exit 1; \
-	}
+	$(SWIFTC) $(SWIFT_FLAGS) -target x86_64-apple-macosx$(MACOS_MIN) "$<" -o "$@"
 	@codesign --force --sign - --timestamp=none "$@" 2>/dev/null || true
 
 $(BIN_UNI): $(BIN_ARM64) $(BIN_X64)

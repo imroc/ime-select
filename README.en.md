@@ -68,7 +68,7 @@ or allow it in **System Settings → Privacy & Security → Open Anyway**. Runni
 
 ### Option 2: Build from source (no quarantine attribute)
 
-Requires macOS 10.15+ (tested on macOS 26/27) and Xcode Command Line Tools (`xcode-select --install`).
+Requires macOS 13.0 (Ventura) or newer (tested on macOS 26/27) and Xcode Command Line Tools (`xcode-select --install` — **full Xcode is not required**).
 
 ```sh
 git clone https://github.com/imroc/ime-select.git
@@ -83,7 +83,7 @@ sudo make install     # installs to /usr/local/bin (both ime-select and ime-sele
 
 Uninstall with `sudo make uninstall` (pass the same `PREFIX` if you customized it).
 
-Cross-compilation note: native `make build` works with Command Line Tools alone. Building all three architectures via `make dist` locally on an Apple Silicon Mac requires full **Xcode** (select it with `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`) because the minimal CLT ships arm64-only Swift compatibility libraries. Or simply push a `v*` tag and let GitHub Actions (`macos-15`, full Xcode preinstalled) build and publish all architectures for you.
+Cross-compilation note: the default deployment target is macOS 13.0 (whose OS-bundled Swift 5.7+ runtime avoids linking the arm64-only `swiftCompatibility*` libraries shipped in the minimal CLT), so `make dist` cross-compiles `arm64`, `x86_64`, and a `lipo`-merged `universal` binary directly on an Apple Silicon Mac with **Command Line Tools alone** — no full Xcode needed.
 
 ## Usage
 

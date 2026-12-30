@@ -81,7 +81,7 @@ sudo xattr -dr com.apple.quarantine /usr/local/bin/ime-select
 
 ### 方式二：从源码编译安装（无 Gatekeeper 隔离烦恼）
 
-依赖：macOS 10.15+（在 macOS 26 / 27 上实测通过），以及 Xcode Command Line Tools（自带 `swiftc`，若没装过先运行 `xcode-select --install`）。
+依赖：macOS 13.0（Ventura）及以上（在 macOS 26 / 27 上实测通过），以及 Xcode Command Line Tools（自带 `swiftc`，若没装过先运行 `xcode-select --install`，**无需安装完整 Xcode**）。
 
 ```sh
 git clone https://github.com/imroc/ime-select.git
@@ -97,7 +97,7 @@ sudo make install     # 安装到 /usr/local/bin（同时安装 ime-select 与 i
 
 卸载：`sudo make uninstall`（若安装时用了自定义 `PREFIX`，卸载时也带上相同的 `PREFIX`）。
 
-补充：在 Apple Silicon Mac 上跑 `make build`（默认原生架构）只需要精简版 Command Line Tools；如果要本地执行 `make dist` 交叉编译出 `x86_64` 切片，精简 CLT 的 Swift 兼容运行库只含 arm64 会链接失败，需要安装完整 Xcode 并执行 `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`（使用 `-target x86_64-apple-macosx10.15` 交叉编译）。不装完整 Xcode 也没关系——直接推送 `v*` tag 让 GitHub Actions 的 `macos-15` 运行器（预装完整 Xcode）统一构建三种架构。
+补充：默认最低部署目标为 macOS 13.0（系统自带 Swift 5.7+ 运行时，不再链接旧系统 Swift 兼容库），因此在只装了精简 Command Line Tools、没装完整 Xcode 的 Apple Silicon Mac 上，`make dist` 也能直接交叉编译出 `arm64`、`x86_64` 以及 `lipo` 合成的 `universal` 三种二进制。如需兼容更早系统，可自行用更低 `-target`（如 `arm64-apple-macosx11.0`）直接调用 `swiftc` 编译。
 
 ## 用法
 
