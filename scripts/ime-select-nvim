@@ -1,0 +1,22 @@
+#!/bin/sh
+# ime-select-nvim — 适配 keaising/im-select.nvim 的命令行包装器。
+#
+# 背景：im-select.nvim 约定「命令后无额外参数 = 打印当前输入源 ID」「有额外参数 = 切换到该输入源」；
+# 而 ime-select 本身为了终端顺手，约定「无参数 = 切换到默认英文布局 ABC」。
+# 因此在 im-select.nvim 里请把 default_command 指向本脚本，而不是直接指向 ime-select。
+
+here=$(CDPATH= cd -- "$(dirname -- "$0")" 2>/dev/null && pwd)
+if [ -n "$here" ] && [ -x "$here/ime-select" ]; then
+    bin="$here/ime-select"
+elif command -v ime-select >/dev/null 2>&1; then
+    bin="ime-select"
+else
+    echo "ime-select-nvim: 找不到 ime-select 可执行文件，请先安装或执行 make install" >&2
+    exit 1
+fi
+
+if [ "$#" -eq 0 ]; then
+    "$bin" --check | sed 's/^.* current=//'
+else
+    "$bin" "$@" >/dev/null
+fi

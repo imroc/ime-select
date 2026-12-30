@@ -1,0 +1,57 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "要发布（或重发覆盖）的 tag，例如 v1.0.0；留空则使用当前 ref"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag != '' && inputs.tag || github.ref_name }}
+
+      - name: Resolve version & run read-only tests
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          TAG="${INPUT_TAG:-$GITHUB_REF_NAME}"
+          VERSION="${TAG#v}"
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "构建 Release: tag=$TAG version=$VERSION"
+          make test VERSION="$VERSION"
+
+      - name: Build dist packages and bilingual release notes
+        run: |
+          make clean
+          make release VERSION="$VERSION" TAG="$TAG" REPO="${{ github.repository }}"
+          echo "--- dist/release-notes.md ---"
+          cat dist/release-notes.md
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ASSETS="dist/ime-select-${VERSION}-macos-universal.tar.gz dist/ime-select-${VERSION}-macos-arm64.tar.gz dist/ime-select-${VERSION}-macos-x86_64.tar.gz dist/SHA256SUMS"
+          if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            echo "Release $TAG 已存在，覆盖上传资产并更新发布说明..."
+            gh release upload "$TAG" $ASSETS --repo "${{ github.repository }}" --clobber
+            gh release edit "$TAG" --repo "${{ github.repository }}" --title "ime-select $TAG" --notes-file dist/release-notes.md
+          else
+            echo "创建 Release $TAG..."
+            gh release create "$TAG" $ASSETS --repo "${{ github.repository }}" --title "ime-select $TAG" --notes-file dist/release-notes.md
+          fi
