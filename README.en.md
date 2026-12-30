@@ -83,7 +83,7 @@ sudo make install     # installs to /usr/local/bin (both ime-select and ime-sele
 
 Uninstall with `sudo make uninstall` (pass the same `PREFIX` if you customized it).
 
-Cross-compilation note: native `make build` works with Command Line Tools alone. Building all three architectures via `make dist` locally on an Apple Silicon Mac requires full **Xcode** (select it with `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`) because the minimal CLT ships arm64-only Swift compatibility libraries. Or simply push a `v*` tag and let GitHub Actions (`macos-latest`, full Xcode preinstalled) build and publish all architectures for you.
+Cross-compilation note: native `make build` works with Command Line Tools alone. Building all three architectures via `make dist` locally on an Apple Silicon Mac requires full **Xcode** (select it with `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`) because the minimal CLT ships arm64-only Swift compatibility libraries. Or simply push a `v*` tag and let GitHub Actions (`macos-15`, full Xcode preinstalled) build and publish all architectures for you.
 
 ## Usage
 
@@ -236,7 +236,7 @@ git push origin main
 git push origin v1.0.1
 ```
 
-Pushing any `v*` tag triggers `.github/workflows/release.yml` on `macos-latest`: read-only smoke tests → multi-arch builds → bilingual release notes with binary download links → GitHub Release creation with all archives and `SHA256SUMS` attached. You can also re-run or backfill an existing tag via **Actions → Release → Run workflow** (`workflow_dispatch`).
+Pushing any `v*` tag triggers `.github/workflows/release.yml` on `macos-15`: read-only smoke tests → multi-arch builds → bilingual release notes with binary download links → GitHub Release creation with all archives and `SHA256SUMS` attached. You can also re-run or backfill an existing tag via **Actions → Release → Run workflow** (`workflow_dispatch`).
 
 **Option B: Build and publish from your Mac (requires `gh` and `gh auth login`)**
 

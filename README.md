@@ -97,7 +97,7 @@ sudo make install     # 安装到 /usr/local/bin（同时安装 ime-select 与 i
 
 卸载：`sudo make uninstall`（若安装时用了自定义 `PREFIX`，卸载时也带上相同的 `PREFIX`）。
 
-补充：在 Apple Silicon Mac 上跑 `make build`（默认原生架构）只需要精简版 Command Line Tools；如果要本地执行 `make dist` 交叉编译出 `x86_64` 切片，精简 CLT 的 Swift 兼容运行库只含 arm64 会链接失败，需要安装完整 Xcode 并执行 `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`（使用 `-target x86_64-apple-macosx10.15` 交叉编译）。不装完整 Xcode 也没关系——直接推送 `v*` tag 让 GitHub Actions 的 `macos-latest` 运行器（预装完整 Xcode）统一构建三种架构。
+补充：在 Apple Silicon Mac 上跑 `make build`（默认原生架构）只需要精简版 Command Line Tools；如果要本地执行 `make dist` 交叉编译出 `x86_64` 切片，精简 CLT 的 Swift 兼容运行库只含 arm64 会链接失败，需要安装完整 Xcode 并执行 `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`（使用 `-target x86_64-apple-macosx10.15` 交叉编译）。不装完整 Xcode 也没关系——直接推送 `v*` tag 让 GitHub Actions 的 `macos-15` 运行器（预装完整 Xcode）统一构建三种架构。
 
 ## 用法
 
@@ -257,7 +257,7 @@ git push origin main
 git push origin v1.0.1
 ```
 
-推送 `v*` 格式的 tag 后，`.github/workflows/release.yml` 会在 `macos-latest` 运行器上自动完成：只读测试 → 编译三种架构 → 生成带下载列表的发布说明 → 创建 GitHub Release 并上传所有二进制与 `SHA256SUMS`。也支持在 Actions 页面手动触发（`workflow_dispatch`，可填已有 tag 重发覆盖）。
+推送 `v*` 格式的 tag 后，`.github/workflows/release.yml` 会在 `macos-15` 运行器上自动完成：只读测试 → 编译三种架构 → 生成带下载列表的发布说明 → 创建 GitHub Release 并上传所有二进制与 `SHA256SUMS`。也支持在 Actions 页面手动触发（`workflow_dispatch`，可填已有 tag 重发覆盖）。
 
 **方式 B：本地构建并发布（需要本机装 `gh` 并已 `gh auth login`）**
 
